@@ -5,7 +5,7 @@
 <title>ورقتي – منشئ أوراق الامتحانات</title>
 <meta name="claude:search" content="أداة عربية لإنشاء ورقة امتحان بحجم A4 من الهاتف. تكتب الأسئلة والفروع فيُرقَّم كل شيء تلقائياً ويُحسب مجموع الدرجات، ثم تعاين الورقة وتحفظها PDF. تشبه تطبيقات إعداد الأوراق الامتحانية والملازم للمدرّسين. تحفظ عملك على الجهاز.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b5c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ec;--card:#fff;--ink:#1d2a2e;--mute:#66767a;--line:#d9d6cd;--acc:#0f6b5c;--acc-ink:#fff;--soft:#e4efec;--danger:#b3372f;
@@ -135,7 +135,7 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 <label class="row" style="margin:0"><input type="checkbox" id="one" style="width:auto"> ورقة واحدة (تصغير تلقائي)</label><label class="row" style="margin:0"><input type="checkbox" id="bism" style="width:auto"> البسملة</label><label class="row" style="margin:0"><input type="checkbox" id="lines" style="width:auto"> خطوط بين الأسئلة</label>
 <label class="row" style="margin:0 auto 0 0">حجم الخط <input type="range" id="fs" min="11" max="20" style="width:110px"></label>
 </div>
-<p class="hint" style="margin:8px 0 0">للحفظ كملف PDF: من أعلى هذه الصفحة اختر Export ثم PDF، فتُطبع الورقة وحدها.</p>
+<button class="btn fill" id="pr" style="margin-top:10px;width:100%;padding:8px">🖨 طباعة / حفظ PDF</button><p class="hint" style="margin:8px 0 0">اضغط الزر ثم اختر «حفظ بصيغة PDF» من قائمة الطابعة، فتُطبع الورقة وحدها.</p>
 </div>
 <div id="wrap"><div id="paper"></div></div>
 </section>
@@ -335,6 +335,8 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 addEventListener('resize',scale);
 renderEdit();renderPaper();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderPaper);
+$('pr').onclick=()=>{renderPaper();window.print()};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
