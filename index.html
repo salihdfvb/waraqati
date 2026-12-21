@@ -155,7 +155,9 @@ const DK='waraqati-docs';
 const norm=s=>{s.h=Object.assign(blank().h,s.h);if(!Array.isArray(s.q))s.q=[];if(!s.v2){if(s.h.title==='امتحان شهري')s.h.title='';s.v2=1}return s};
 let DB=null;try{DB=JSON.parse(localStorage.getItem(DK))}catch(e){}
 if(!DB||!Array.isArray(DB.l)||!DB.l.length){S=norm(S);DB={l:[{id:'d1',t:Date.now(),d:S}],c:'d1'}}else{const c=DB.l.find(x=>x.id===DB.c)||DB.l[0];DB.c=c.id;S=norm(c.d);c.d=S}
-const save=()=>{try{const d=DB.l.find(x=>x.id===DB.c);if(d){d.d=S;d.t=Date.now()}localStorage.setItem(DK,JSON.stringify(DB))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const persistOnly=()=>{try{localStorage.setItem(DK,JSON.stringify(DB))}catch(e){}};
+const save=()=>{try{const d=DB.l.find(x=>x.id===DB.c);if(d){d.d=S;d.t=Date.now()}localStorage.setItem(DK,JSON.stringify(DB))}catch(e){}window.CL&&CL.dirty&&CL.dirty()};
 const num=v=>+v||0;
 const SYM=[['{/}','كسر',1],['^{}','أس',2],['_{}','دليل',2],['√()','√',2],['π'],['²'],['³'],['×'],['÷'],['±'],['≤'],['≥'],['≠'],['∞'],['°'],['Δ'],['θ'],['α'],['β'],['∑'],['﴿ ﴾','آية',2],['• ','نقطة']];
 function mv(a,i,d){const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
@@ -258,7 +260,7 @@ const LL=()=>L[S.lang]||L.ar;
 const cd=t=>S.td==='ar'?String(t).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):S.td==='en'?String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)):String(t);
 function syncUI(){$('one').checked=S.one;$('fs').value=S.fs;$('bism').checked=S.bism!==false;$('lines').checked=S.lines!==false;$('paper').classList.toggle('nol',S.lines===false)}
 function setView(v){document.body.dataset.v=v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===v));document.querySelectorAll('#edit textarea').forEach(grow)}
-function openDoc(id){const d=DB.l.find(x=>x.id===id);if(!d)return;DB.c=id;S=norm(d.d);d.d=S;save();syncUI();renderEdit();renderPaper();setView('edit')}
+function openDoc(id){const d=DB.l.find(x=>x.id===id);if(!d)return;DB.c=id;S=norm(d.d);d.d=S;persistOnly();syncUI();renderEdit();renderPaper();setView('edit')}
 function setLang(v){S.lang=v;S.dg=L[v].rtl?'ar':'en';S.bism=!!L[v].rtl;if(Object.values(L).some(o=>o.wish===S.h.wish))S.h.wish=L[v].wish}
 function renderEdit(){
 const hd=S.hide||(S.hide={}),l=LL();
@@ -302,7 +304,7 @@ q.s.forEach((s,j)=>{const n=num(s.marks);x+=`<div class='s'><b>${l.ab[j]||ad(j+1
 x+=`</div><div class='ft'><div></div><div class='w'>${v('wish')?esc(h.wish):''}</div><div class='tc'>${v('teacher')&&h.teacher?esc(h.role||l.role)+'<br>'+esc(h.teacher):''}</div></div></div>`;
 p.innerHTML=x;p.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',fit)});fit()}
 const dname=d=>d.d.h.title||d.d.h.subject||'ورقة بدون عنوان';
-function renderHome(){$('home').innerHTML=`<button class='btn fill' data-hact='new' style='width:100%;padding:10px;font-size:17px'>+ إنشاء جديد</button><label>ابحث في مستنداتك</label><input id='hs' placeholder='اسم المستند أو المادة'><p class='hint' id='hc' style='margin-top:12px'></p><div id='hl'></div>`;renderList()}
+function renderHome(){$('home').innerHTML=`<div id='acct'></div><button class='btn fill' data-hact='new' style='width:100%;padding:10px;font-size:17px'>+ إنشاء جديد</button><label>ابحث في مستنداتك</label><input id='hs' placeholder='اسم المستند أو المادة'><p class='hint' id='hc' style='margin-top:12px'></p><div id='hl'></div>`;renderList();renderAcct()}
 function renderList(){const q=($('hs').value||'').trim();const a=DB.l.slice().sort((x,y)=>y.t-x.t).filter(d=>(dname(d)+' '+d.d.h.subject+' '+d.d.h.school).includes(q));
 $('hc').textContent=ad(a.length)+' مستند';
 $('hl').innerHTML=a.map(d=>`<div class='box doc' data-hact='open' data-id='${d.id}'><b>${esc(dname(d))}</b><div class='hint' style='margin:2px 0 6px'>${[d.d.h.grade,d.d.h.subject,ad(d.d.q.length)+' أسئلة'].filter(Boolean).map(esc).join(' · ')}</div><div class='row'><button class='chip' data-hact='dup' data-id='${d.id}'>نسخ</button><button class='btn del' data-hact='del' data-id='${d.id}'>حذف</button></div></div>`).join('')}
@@ -310,10 +312,10 @@ let dArm=null;
 const HM=$('home');
 HM.addEventListener('input',e=>{if(e.target.id==='hs')renderList()});
 HM.addEventListener('click',e=>{const b=e.target.closest('[data-hact]');if(!b)return;const a=b.dataset.hact,id=b.dataset.id;
-if(a==='new'){const n={id:Date.now().toString(36),t:Date.now(),d:norm(blank())};DB.l.push(n);openDoc(n.id)}
+if(a==='new'){const n={id:uid(),t:Date.now(),d:norm(blank())};DB.l.push(n);openDoc(n.id)}
 else if(a==='open')openDoc(id);
-else if(a==='dup'){const d=DB.l.find(x=>x.id===id);DB.l.push({id:Date.now().toString(36),t:Date.now(),d:JSON.parse(JSON.stringify(d.d))});save();renderList()}
-else if(a==='del'){if(dArm!==id){dArm=id;b.textContent='تأكيد الحذف';return}dArm=null;DB.l=DB.l.filter(x=>x.id!==id);if(!DB.l.length)DB.l.push({id:Date.now().toString(36),t:Date.now(),d:norm(blank())});if(DB.c===id){DB.c=DB.l[0].id;S=norm(DB.l[0].d);DB.l[0].d=S;syncUI();renderEdit();renderPaper()}save();renderList()}});
+else if(a==='dup'){const d=DB.l.find(x=>x.id===id);DB.l.push({id:uid(),t:Date.now(),d:JSON.parse(JSON.stringify(d.d))});persistOnly();window.CL&&CL.dirty&&CL.dirty();renderList()}
+else if(a==='del'){if(dArm!==id){dArm=id;b.textContent='تأكيد الحذف';return}dArm=null;DB.x=DB.x||{};DB.x[id]={t:Date.now(),ct:0};DB.l=DB.l.filter(x=>x.id!==id);if(!DB.l.length)DB.l.push({id:uid(),t:Date.now(),d:norm(blank())});if(DB.c===id){DB.c=DB.l[0].id;S=norm(DB.l[0].d);DB.l[0].d=S;syncUI();renderEdit();renderPaper()}persistOnly();window.CL&&CL.dirty&&CL.dirty();renderList()}});
 renderHome();
 E.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')LT=e.target});
 E.addEventListener('mousedown',e=>{if(e.target.closest('[data-ins]'))e.preventDefault()});
@@ -385,8 +387,71 @@ function wire(id,mkf,label){const b=$(id);b.onclick=async()=>{
  try{const f=await mkf();const r=await shareFile(f,b);if(r===2){b.textContent='✓ حُفظ في التنزيلات، شاركه من هناك';setTimeout(()=>b.textContent=label,7000)}else if(r)b.textContent=label}catch(x){b.textContent='تعذّر الإنشاء، أعد المحاولة';setTimeout(()=>b.textContent=label,2500)}
  b.disabled=false}}
 wire('shp',mkPdf,'📤 مشاركة PDF');wire('shw',async()=>mkDoc(),'📝 مشاركة Word');
+function renderAcct(){const c=window.CL,el=$('acct');if(!el)return;
+ if(!c){el.innerHTML=`<p class='hint'>\u0627\u0644\u062d\u0633\u0627\u0628 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d (\u064a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a \u0644\u0644\u062a\u062d\u0645\u064a\u0644)</p>`;return}
+ if(!c.ready){el.innerHTML=`<p class='hint'>\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062d\u0633\u0627\u0628\u2026</p>`;return}
+ if(c.user){el.innerHTML=`<div class='box'><b>\ud83d\udc64 ${esc(c.user.email||c.user.displayName||'')}</b><div class='hint' id='sst' style='margin:4px 0 8px'>${esc(c.status)}</div><button class='chip' data-cact='out'>\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c</button></div>`;return}
+ el.innerHTML=`<div class='box'><h2>\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0644\u062d\u0641\u0638 \u0623\u0648\u0631\u0627\u0642\u0643 \u0639\u0644\u0649 \u0643\u0644 \u0623\u062c\u0647\u0632\u062a\u0643</h2><button class='btn fill' data-cact='google' style='width:100%;padding:8px'>\u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 Google</button><label>\u0623\u0648 \u0628\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a</label><input id='em' type='email' dir='ltr' placeholder='email@example.com'><input id='pw' type='password' dir='ltr' placeholder='\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631' style='margin-top:6px'><div class='row' style='margin-top:8px'><button class='btn fill' data-cact='login'>\u062f\u062e\u0648\u0644</button><button class='chip' data-cact='signup'>\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628</button><button class='chip' data-cact='reset'>\u0646\u0633\u064a\u062a \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</button></div><p class='hint' id='am' style='margin:8px 0 0'></p></div>`}
+addEventListener('cloudchange',()=>{if(document.body.dataset.v==='home')renderHome()});
+HM.addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if(!b)return;const a=b.dataset.cact,c=window.CL;if(!c)return;
+ const em=$('em'),pw=$('pw'),msg=t=>{const m=$('am');if(m)m.textContent=t},E1=em?em.value.trim():'',P1=pw?pw.value:'';
+ try{msg('');
+  if(a==='google')await c.google();
+  else if(a==='login')await c.login(E1,P1);
+  else if(a==='signup')await c.signup(E1,P1);
+  else if(a==='reset'){await c.reset(E1);msg('\u0623\u064f\u0631\u0633\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643')}
+  else if(a==='out')await c.out()}
+ catch(x){msg(c.err(x))}});
 $('pr').onclick=()=>{renderPaper();window.print()};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,setDoc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const cfg={apiKey:'AIzaSyC18YKwnWwqx78z35f8arWoUglWh3sir7c',authDomain:'waraqati-8dbc7.firebaseapp.com',projectId:'waraqati-8dbc7',storageBucket:'waraqati-8dbc7.firebasestorage.app',messagingSenderId:'381700783738',appId:'1:381700783738:web:af8e1becac3e70958205c3'};
+const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app);
+const CL=window.CL={ready:false,user:null,status:''};
+const fire=()=>dispatchEvent(new Event('cloudchange'));
+const setSt=t=>{CL.status=t;const e=document.getElementById('sst');if(e)e.textContent=t};
+const empty=e=>{const d=e.d;return !d.h.school&&!d.h.subject&&!d.h.title&&!d.h.grade&&d.q.every(q=>!q.text&&!(q.s||[]).length&&!q.img)};
+const body=e=>{const s=JSON.stringify(e.d);if(s.length<850000)return s;const c=JSON.parse(s);c.q.forEach(q=>{delete q.img});delete c.h.logo;CL.big=1;return JSON.stringify(c)};
+function ensureCur(){if(!DB.l.length)DB.l.push({id:uid(),t:Date.now(),d:norm(blank())});if(!DB.l.find(x=>x.id===DB.c))DB.c=DB.l[0].id;const c=DB.l.find(x=>x.id===DB.c);S=norm(c.d);c.d=S;syncUI();renderEdit();renderPaper()}
+function wipe(){DB.l=[{id:uid(),t:Date.now(),d:norm(blank())}];DB.c=DB.l[0].id;DB.x={};delete DB.uid;ensureCur();persistOnly()}
+let tm=null,unsub=null,first=false;
+CL.dirty=()=>{if(!CL.user)return;clearTimeout(tm);setSt('\u23f3 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629\u2026');tm=setTimeout(pushAll,1500)};
+async function pushAll(){const u=CL.user;if(!u)return;
+ try{setSt('\u23eb \u062c\u0627\u0631\u064d \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629\u2026');
+  for(const e of DB.l){if((e.ct||0)>=e.t||empty(e))continue;const t=e.t;await setDoc(doc(fs,'users',u.uid,'docs',e.id),{t,body:body(e)});e.ct=t}
+  const X=DB.x||{};
+  for(const id in X){const x=X[id];if((x.ct||0)>=x.t)continue;await setDoc(doc(fs,'users',u.uid,'docs',id),{t:x.t,del:1});x.ct=x.t}
+  persistOnly();setSt('\u2713 \u062a\u0645\u062a \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629'+(CL.big?' (\u0628\u0639\u0636 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0643\u0628\u064a\u0631\u0629 \u0644\u0645 \u062a\u064f\u0631\u0641\u0639)':''))}
+ catch(e){setSt('\u26a0 \u062a\u0639\u0630\u0651\u0631\u062a \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629\u060c \u0633\u0646\u0639\u064a\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629')}}
+addEventListener('online',()=>pushAll());
+function listen(u){unsub&&unsub();first=true;
+ unsub=onSnapshot(collection(fs,'users',u.uid,'docs'),snap=>{let ch=false;
+  snap.docChanges().forEach(c=>{if(c.type==='removed')return;const r=c.doc.data(),id=c.doc.id,l=DB.l.find(x=>x.id===id);
+   if(r.del){DB.x=DB.x||{};DB.x[id]={t:r.t,ct:r.t};if(l&&r.t>=l.t){DB.l=DB.l.filter(x=>x!==l);ch=true;if(DB.c===id)ensureCur()}return}
+   if(!l){try{DB.l.push({id,t:r.t,ct:r.t,d:norm(JSON.parse(r.body))});ch=true}catch(e){}}
+   else if(r.t>l.t){try{l.d=norm(JSON.parse(r.body));l.t=r.t;l.ct=r.t;ch=true;if(DB.c===id){S=l.d;syncUI();renderEdit();renderPaper()}}catch(e){}}
+   else if(r.t===l.t&&!l.ct)l.ct=r.t});
+  if(first){first=false;if(DB.l.some(x=>!empty(x))){DB.l=DB.l.filter(x=>!empty(x));ensureCur()}ch=true}
+  if(ch){persistOnly();if(document.body.dataset.v==='home')renderList()}
+  pushAll()},()=>setSt('\u26a0 \u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0633\u062d\u0627\u0628\u0629'))}
+onAuthStateChanged(auth,u=>{CL.user=u;CL.ready=true;
+ if(u){if(DB.uid&&DB.uid!==u.uid)wipe();
+  if(DB.uid!==u.uid){const cur=DB.l.find(x=>x.id===DB.c);DB.l.forEach(e=>{e.id=uid();e.ct=0});DB.c=cur?cur.id:null;DB.x={};DB.uid=u.uid;persistOnly()}
+  listen(u);setSt('\u2601 \u0645\u062a\u0635\u0644')}
+ else{unsub&&unsub();unsub=null}
+ fire()});
+CL.google=()=>signInWithPopup(auth,new GoogleAuthProvider());
+CL.login=(e,p)=>signInWithEmailAndPassword(auth,e,p);
+CL.signup=(e,p)=>createUserWithEmailAndPassword(auth,e,p);
+CL.reset=e=>sendPasswordResetEmail(auth,e);
+CL.out=async()=>{const un=DB.l.some(x=>!empty(x)&&(x.ct||0)<x.t);if(un&&!confirm('\u0628\u0639\u0636 \u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0644\u0645 \u062a\u064f\u0632\u0627\u0645\u064e\u0646 \u0628\u0639\u062f \u0648\u0633\u062a\u064f\u062d\u0630\u0641 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632. \u0645\u062a\u0627\u0628\u0639\u0629\u061f'))return;await signOut(auth);wipe();fire()};
+const ER={'auth/invalid-credential':'\u0627\u0644\u0628\u0631\u064a\u062f \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629','auth/wrong-password':'\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629','auth/user-not-found':'\u0644\u0627 \u064a\u0648\u062c\u062f \u062d\u0633\u0627\u0628 \u0628\u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u064a\u062f','auth/email-already-in-use':'\u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u064a\u062f \u0645\u0633\u062c\u0651\u0644 \u0645\u0633\u0628\u0642\u0627\u064b\u060c \u0627\u0636\u063a\u0637 \u062f\u062e\u0648\u0644','auth/weak-password':'\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0636\u0639\u064a\u0641\u0629 (6 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)','auth/invalid-email':'\u0627\u0644\u0628\u0631\u064a\u062f \u063a\u064a\u0631 \u0635\u062d\u064a\u062d','auth/missing-password':'\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631','auth/popup-closed-by-user':'\u0623\u064f\u063a\u0644\u0642\u062a \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u062f\u062e\u0648\u0644','auth/network-request-failed':'\u0644\u0627 \u064a\u0648\u062c\u062f \u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a','auth/too-many-requests':'\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0643\u062b\u064a\u0631\u0629\u060c \u062d\u0627\u0648\u0644 \u0644\u0627\u062d\u0642\u0627\u064b','auth/popup-blocked':'\u0645\u0646\u0639 \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u062f\u062e\u0648\u0644\u060c \u062c\u0631\u0651\u0628 \u0627\u0644\u0628\u0631\u064a\u062f'};
+CL.err=x=>ER[x.code]||('\u062e\u0637\u0623: '+(x.code||x.message));
+fire();
 </script>
 </body>
 </html>
