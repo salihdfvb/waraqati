@@ -5,7 +5,7 @@
 <title>ورقتي – منشئ أوراق الامتحانات</title>
 <meta name="claude:search" content="أداة عربية لإنشاء ورقة امتحان بحجم A4 من الهاتف. تكتب الأسئلة والفروع فيُرقَّم كل شيء تلقائياً ويُحسب مجموع الدرجات، ثم تعاين الورقة وتحفظها PDF. تشبه تطبيقات إعداد الأوراق الامتحانية والملازم للمدرّسين. تحفظ عملك على الجهاز.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b5c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6b5c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ec;--card:#fff;--ink:#1d2a2e;--mute:#66767a;--line:#d9d6cd;--acc:#0f6b5c;--acc-ink:#fff;--soft:#e4efec;--danger:#b3372f;
@@ -135,7 +135,7 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 <label class="row" style="margin:0"><input type="checkbox" id="one" style="width:auto"> ورقة واحدة (تصغير تلقائي)</label><label class="row" style="margin:0"><input type="checkbox" id="bism" style="width:auto"> البسملة</label><label class="row" style="margin:0"><input type="checkbox" id="lines" style="width:auto"> خطوط بين الأسئلة</label>
 <label class="row" style="margin:0 auto 0 0">حجم الخط <input type="range" id="fs" min="11" max="20" style="width:110px"></label>
 </div>
-<button class="btn fill" id="pr" style="margin-top:10px;width:100%;padding:8px">🖨 طباعة / حفظ PDF</button><p class="hint" style="margin:8px 0 0">اضغط الزر ثم اختر «حفظ بصيغة PDF» من قائمة الطابعة، فتُطبع الورقة وحدها.</p>
+<button class="btn fill" id="pr" style="margin-top:10px;width:100%;padding:8px">🖨 طباعة / حفظ PDF</button><div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn fill" id="shp" style="flex:1;padding:8px 4px">📤 مشاركة PDF</button><button class="btn fill" id="shw" style="flex:1;padding:8px 4px">📝 مشاركة Word</button></div><p class="hint" style="margin:8px 0 0">اضغط الزر ثم اختر «حفظ بصيغة PDF» من قائمة الطابعة، فتُطبع الورقة وحدها.</p>
 </div>
 <div id="wrap"><div id="paper"></div></div>
 </section>
@@ -335,6 +335,56 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 addEventListener('resize',scale);
 renderEdit();renderPaper();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderPaper);
+const fname=()=>((S.h.title||S.h.subject||'exam').replace(/[\\/:*?"<>|]+/g,'').trim()||'exam');
+async function shareFile(f,b){
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return 1}}
+ catch(e){if(e.name==='AbortError')return 1;if(e.name==='NotAllowedError'){b._f=f;b.textContent='اضغط مرة أخرى للمشاركة';return 0}}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 1}
+async function mkPdf(){
+ if(!window.html2canvas||!window.jspdf)throw new Error('lib');
+ renderPaper();await document.fonts.ready;
+ const w=document.createElement('div');w.style.cssText='position:absolute;left:-12000px;top:0;direction:ltr';
+ const c=$('paper').cloneNode(true);c.style.transform='none';c.style.position='relative';c.style.left='0';c.style.marginLeft='0';c.style.boxShadow='none';
+ w.appendChild(c);document.body.appendChild(w);
+ let cv;try{cv=await html2canvas(c,{scale:2.5,backgroundColor:'#fff',useCORS:true})}finally{w.remove()}
+ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pw=cv.width,ph=Math.round(pw*297/210);
+ for(let y=0,i=0;y<cv.height-5;y+=ph,i++){const s=document.createElement('canvas');s.width=pw;s.height=Math.min(ph,cv.height-y);const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(cv,0,y,pw,s.height,0,0,pw,s.height);if(i)pdf.addPage();pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,210,s.height*210/pw)}
+ return new File([pdf.output('blob')],fname()+'.pdf',{type:'application/pdf'})}
+function mkDoc(){
+ const h=S.h,l=LL(),v=k=>!(S.hide&&S.hide[k]),rtl=!!l.rtl,vq=S.q.filter(q=>!q.hide),imgs=[];
+ const d=rtl?'rtl':'ltr',e=rtl?'left':'right',st=rtl?'right':'left';
+ const im=(u,s)=>{imgs.push(u);return `<img src='img${imgs.length}.jpg' style='${s}'>`};
+ const wf=t=>fmt(t).replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'$1/$2').replace(/<span class="rt">(.*?)<\/span>/g,'($1)').replace(/\n/g,'<br>');
+ const jn=a=>a.filter(Boolean).join('<br>');
+ const al=n=>`<tr><td colspan='2' style='border-bottom:1pt dotted #000;height:20pt'>&nbsp;</td></tr>`.repeat(Math.min(15,num(n)));
+ let b=`<table width='100%' dir='${d}' style='border:4.5pt double #000;border-collapse:collapse'><tr><td dir='${d}' style='padding:10pt 14pt'>`;
+ if(h.logo)b+=`<p style='margin:0;text-align:${e}'>${im(h.logo,'height:40pt')}</p>`;
+ if(S.bism!==false)b+=`<p align='center' style='font-size:18pt;margin:0'>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>`;
+ b+=`<table width='100%' dir='${d}' style='border-bottom:1pt solid #000'><tr><td width='34%' valign='top'>${jn([v('ministry')&&esc(h.ministry),v('school')&&esc(h.school)])}</td><td width='32%' align='center' valign='top'>${jn([v('year')&&h.year&&esc(l.yr+' '+h.year),v('course')&&esc(h.course)])}</td><td width='34%' valign='top'>${jn([v('grade')&&h.grade&&esc(l.grade+': '+h.grade),v('subject')&&h.subject&&esc(l.subj+': '+h.subject),v('total')&&esc(l.tot+': ')+ad(total()),v('time')&&h.time&&esc(l.time+': '+h.time)])}</td></tr></table>`;
+ if(v('title')&&h.title)b+=`<p align='center'><b style='border:1pt solid #000;padding:2pt 14pt'>${esc(h.title)}</b></p>`;
+ if(S.stu)b+=`<p>${esc(l.stu)}: ..............................................&nbsp;&nbsp;${esc(l.sec)}: ..............</p>`;
+ if(S.note)b+=`<p align='center'><b>${wf(S.note)}</b></p>`;
+ if(S.pick>0&&S.pick<vq.length)b+=`<p align='center'><b>${l.pick(S.pick)}</b></p>`;
+ b+=`<table width='100%' dir='${d}' style='border-collapse:collapse'>`;
+ vq.forEach((q,i)=>{const m=qm(q),bd=S.lines!==false&&i<vq.length-1?'border-bottom:1pt solid #000;':'';
+  b+=`<tr><td style='${bd}padding:6pt 0'><table width='100%' dir='${d}'><tr><td valign='top'><b>${l.q}${ad(i+1)}${l.sl}</b> ${wf(q.text)}</td><td width='18%' align='${e}' valign='top'>${m?mk(m):''}</td></tr>`;
+  if(q.img)b+=`<tr><td colspan='2' align='center'>${im(q.img,'width:'+Math.round(450*num(q.iw||50)/100)+'pt')}</td></tr>`;
+  b+=al(q.al);
+  q.s.forEach((s,j)=>{const n=num(s.marks);b+=`<tr><td valign='top' style='padding-${st}:16pt'><b>${l.ab[j]||ad(j+1)}${l.ss}</b> ${wf(s.text)}</td><td align='${e}' valign='top'>${n?mk(n):''}</td></tr>`+al(s.al)});
+  b+='</table></td></tr>'});
+ b+=`</table><br><table width='100%' dir='${d}'><tr><td width='25%'></td><td width='50%' align='center'>${v('wish')?esc(h.wish):''}</td><td width='25%' align='${e}'>${v('teacher')&&h.teacher?esc(h.role||l.role)+'<br>'+esc(h.teacher):''}</td></tr></table></td></tr></table>`;
+ const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page Section1{size:21cm 29.7cm;margin:1.2cm}div.Section1{page:Section1}body{font-family:'Traditional Arabic',Arial,serif;font-size:14pt}</style></head><body dir='${d}'><div class='Section1'>${b}</div></body></html>`;
+ const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g,'$&\r\n'),B='----=_Part_'+Date.now();
+ let m=`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/s1/doc.htm\r\n\r\n${b64(html)}\r\n`;
+ imgs.forEach((u,i)=>{m+=`--${B}\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/s1/img${i+1}.jpg\r\n\r\n${u.split(',')[1].replace(/.{76}/g,'$&\r\n')}\r\n`});
+ m+=`--${B}--`;
+ return new File([m],fname()+'.doc',{type:'application/msword'})}
+function wire(id,mkf,label){const b=$(id);b.onclick=async()=>{
+ if(b._f){const f=b._f;b._f=null;b.textContent=label;await shareFile(f,b);return}
+ b.disabled=true;b.textContent='جارٍ التجهيز…';
+ try{const f=await mkf();if(await shareFile(f,b))b.textContent=label}catch(x){b.textContent='تعذّر الإنشاء، أعد المحاولة';setTimeout(()=>b.textContent=label,2500)}
+ b.disabled=false}}
+wire('shp',mkPdf,'📤 مشاركة PDF');wire('shw',async()=>mkDoc(),'📝 مشاركة Word');
 $('pr').onclick=()=>{renderPaper();window.print()};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
