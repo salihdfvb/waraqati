@@ -339,7 +339,7 @@ const fname=()=>((S.h.title||S.h.subject||'exam').replace(/[\\/:*?"<>|]+/g,'').t
 async function shareFile(f,b){
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return 1}}
  catch(e){if(e.name==='AbortError')return 1;if(e.name==='NotAllowedError'){b._f=f;b.textContent='اضغط مرة أخرى للمشاركة';return 0}}
- const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 1}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 2}
 async function mkPdf(){
  if(!window.html2canvas||!window.jspdf)throw new Error('lib');
  renderPaper();await document.fonts.ready;
@@ -382,7 +382,7 @@ function mkDoc(){
 function wire(id,mkf,label){const b=$(id);b.onclick=async()=>{
  if(b._f){const f=b._f;b._f=null;b.textContent=label;await shareFile(f,b);return}
  b.disabled=true;b.textContent='جارٍ التجهيز…';
- try{const f=await mkf();if(await shareFile(f,b))b.textContent=label}catch(x){b.textContent='تعذّر الإنشاء، أعد المحاولة';setTimeout(()=>b.textContent=label,2500)}
+ try{const f=await mkf();const r=await shareFile(f,b);if(r===2){b.textContent='✓ حُفظ في التنزيلات، شاركه من هناك';setTimeout(()=>b.textContent=label,7000)}else if(r)b.textContent=label}catch(x){b.textContent='تعذّر الإنشاء، أعد المحاولة';setTimeout(()=>b.textContent=label,2500)}
  b.disabled=false}}
 wire('shp',mkPdf,'📤 مشاركة PDF');wire('shw',async()=>mkDoc(),'📝 مشاركة Word');
 $('pr').onclick=()=>{renderPaper();window.print()};
