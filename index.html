@@ -403,7 +403,16 @@ HM.addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if
   else if(a==='out')await c.out()}
  catch(x){msg(c.err(x))}});
 $('pr').onclick=()=>{renderPaper();window.print()};
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){let asked=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
+ const showUpd=w=>{if($('upd'))return;const d=document.createElement('div');d.id='upd';d.className='noprint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#0f6b5c;color:#fff;padding:12px 14px;border-radius:14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+  d.innerHTML="<span style='flex:1'>\ud83d\udd04 \u064a\u062a\u0648\u0641\u0631 \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u0644\u0644\u062a\u0637\u0628\u064a\u0642</span><button id='updy' style='font:inherit;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#0f6b5c;font-weight:700;cursor:pointer'>\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646</button><button id='updn' style='font:inherit;border:0;background:transparent;color:#fff;cursor:pointer;font-size:18px'>\u2715</button>";
+  document.body.appendChild(d);$('updy').onclick=()=>{asked=true;$('updy').textContent='\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u2026';w.postMessage('skip')};$('updn').onclick=()=>d.remove()};
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpd(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)showUpd(n)})});
+  const chk=()=>reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,3600000)}).catch(()=>{}))}
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
