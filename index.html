@@ -338,9 +338,9 @@ addEventListener('resize',scale);
 renderEdit();renderPaper();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderPaper);
 const fname=()=>((S.h.title||S.h.subject||'exam').replace(/[\\/:*?"<>|]+/g,'').trim()||'exam');
-async function shareFile(f,b){
+async function shareFile(f,b,again){
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return 1}}
- catch(e){if(e.name==='AbortError')return 1;if(e.name==='NotAllowedError'){b._f=f;b.textContent='اضغط مرة أخرى للمشاركة';return 0}}
+ catch(e){if(e.name==='AbortError')return 1;if(e.name==='NotAllowedError'&&!again){b._f=f;b.textContent='اضغط للمشاركة 📤';return 0}}
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 2}
 async function mkPdf(){
  if(!window.html2canvas||!window.jspdf)throw new Error('lib');
@@ -382,7 +382,7 @@ function mkDoc(){
  m+=`--${B}--`;
  return new File([m],fname()+'.doc',{type:'application/msword'})}
 function wire(id,mkf,label){const b=$(id);b.onclick=async()=>{
- if(b._f){const f=b._f;b._f=null;b.textContent=label;await shareFile(f,b);return}
+ if(b._f){const f=b._f;b._f=null;b.textContent=label;const r=await shareFile(f,b,true);if(r===2){b.textContent='✓ حُفظ في التنزيلات، شاركه من هناك';setTimeout(()=>b.textContent=label,7000)}return}
  b.disabled=true;b.textContent='جارٍ التجهيز…';
  try{const f=await mkf();const r=await shareFile(f,b);if(r===2){b.textContent='✓ حُفظ في التنزيلات، شاركه من هناك';setTimeout(()=>b.textContent=label,7000)}else if(r)b.textContent=label}catch(x){b.textContent='تعذّر الإنشاء، أعد المحاولة';setTimeout(()=>b.textContent=label,2500)}
  b.disabled=false}}
@@ -474,7 +474,7 @@ if('serviceWorker' in navigator){let asked=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
  const showUpd=w=>{if($('upd'))return;const d=document.createElement('div');d.id='upd';d.className='noprint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#0f6b5c;color:#fff;padding:12px 14px;border-radius:14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.3)';
   d.innerHTML="<span style='flex:1'>\ud83d\udd04 \u064a\u062a\u0648\u0641\u0631 \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f \u0644\u0644\u062a\u0637\u0628\u064a\u0642</span><button id='updy' style='font:inherit;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#0f6b5c;font-weight:700;cursor:pointer'>\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646</button><button id='updn' style='font:inherit;border:0;background:transparent;color:#fff;cursor:pointer;font-size:18px'>\u2715</button>";
-  document.body.appendChild(d);$('updy').onclick=()=>{asked=true;$('updy').textContent='\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u2026';w.postMessage('skip')};$('updn').onclick=()=>d.remove()};
+  document.body.appendChild(d);$('updy').onclick=()=>{asked=true;$('updy').textContent='\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u2026';w.postMessage('skip');setTimeout(()=>location.reload(),4000)};$('updn').onclick=()=>d.remove()};
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)showUpd(reg.waiting);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)showUpd(n)})});
