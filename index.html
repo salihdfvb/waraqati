@@ -83,6 +83,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 #paper .ft .w{text-align:center}
 #paper .ft .tc{padding-left:10mm}
 #paper.nol .q{border-bottom:0}
+#paper.m2h{width:297mm;min-height:210mm;height:210mm;margin-left:-148.5mm;padding:6mm;display:flex;gap:6mm}
+#paper.m2v{height:297mm;padding:6mm;display:flex;flex-direction:column;gap:5mm}
+#paper.m4{height:297mm;padding:6mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5mm}
+#paper .cp{flex:1;min-width:0;min-height:0;display:flex}
+#paper .cp .frame{flex:1;min-height:0;min-width:0;padding:3mm 4mm}
+@media print{#paper.m2h,#paper.m2v,#paper.m4{margin-left:0!important}}
 body[data-v="home"] #edit,body[data-v="home"] #view{display:none!important}
 body:not([data-v="home"]) #home{display:none}
 body[data-v="home"] main{display:block}
@@ -124,7 +130,7 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 #wrap{height:auto!important;overflow:visible}
 #paper{position:relative;left:0;margin:0;transform:none!important;box-shadow:none}}
 </style>
-</head>
+<style id="pgsz"></style></head>
 <body data-v="home">
 <div class="bar"><h1>📝 ورقتي</h1><button class="tab hm on" data-t="home">المستندات</button><button class="tab" data-t="info">المعلومات</button><button class="tab" data-t="edit">الأسئلة</button><button class="tab" data-t="prev">المعاينة</button></div>
 <main>
@@ -133,9 +139,9 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 <div class="box noprint">
 <div class="row">
 <label class="row" style="margin:0"><input type="checkbox" id="one" style="width:auto"> ورقة واحدة (تصغير تلقائي)</label><label class="row" style="margin:0"><input type="checkbox" id="bism" style="width:auto"> البسملة</label><label class="row" style="margin:0"><input type="checkbox" id="lines" style="width:auto"> خطوط بين الأسئلة</label>
-<label class="row" style="margin:0 auto 0 0">حجم الخط <input type="range" id="fs" min="11" max="20" style="width:110px"></label>
+<label class="row" style="margin:0 auto 0 0">حجم الخط <input type="range" id="fs" min="11" max="20" style="width:110px"><b id="fsv" style="min-width:64px"></b></label>
 </div>
-<button class="btn fill" id="pr" style="margin-top:10px;width:100%;padding:8px">🖨 طباعة / حفظ PDF</button><div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn fill" id="shp" style="flex:1;padding:8px 4px">📤 مشاركة PDF</button><button class="btn fill" id="shw" style="flex:1;padding:8px 4px">📝 مشاركة Word</button></div><p class="hint" style="margin:8px 0 0">اضغط الزر ثم اختر «حفظ بصيغة PDF» من قائمة الطابعة، فتُطبع الورقة وحدها.</p>
+<label>عدد النسخ على الورقة</label><div class="chips" id="cps"></div><button class="btn fill" id="pr" style="margin-top:10px;width:100%;padding:8px">🖨 طباعة / حفظ PDF</button><div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn fill" id="shp" style="flex:1;padding:8px 4px">📤 مشاركة PDF</button><button class="btn fill" id="shw" style="flex:1;padding:8px 4px">📝 مشاركة Word</button></div><p class="hint" style="margin:8px 0 0">اضغط الزر ثم اختر «حفظ بصيغة PDF» من قائمة الطابعة، فتُطبع الورقة وحدها.</p>
 </div>
 <div id="wrap"><div id="paper"></div></div>
 </section>
@@ -202,15 +208,15 @@ function fit(){
  p.style.setProperty('--fs',fs+'px');
  if(S.one){
   const maxH=297*96/25.4;
-  while(p.scrollHeight>maxH+1&&fs>8){fs-=0.5;p.style.setProperty('--fs',fs+'px');
+  const fr=p.querySelector('.cp .frame'),ov=()=>fr?fr.scrollHeight>fr.clientHeight+1:p.scrollHeight>maxH+1;while(ov()&&fs>(fr?5:8)){fs-=0.5;p.style.setProperty('--fs',fs+'px');
    p.style.setProperty('--gap',Math.max(3,Math.round(fs*0.6))+'px');}
  }
  scale();
 }
-function scale(){
+function scale(){const fv=$('fsv');if(fv){const e=parseFloat($('paper').style.getPropertyValue('--fs'))||S.fs;fv.textContent=ad(S.fs)+(e<S.fs-0.01?' (الفعلي '+ad(Math.round(e*10)/10)+')':'')}
  const w=$('wrap'),p=$('paper');
  if(!w.clientWidth)return;
- const k=Math.min(1,(w.clientWidth-4)/794);
+ const k=Math.min(1,(w.clientWidth-4)/(p.offsetWidth||794));
  p.style.transform=`scale(${k})`;
  w.style.height=(p.offsetHeight*k+8)+'px';
 }
@@ -258,7 +264,7 @@ const LET2='abcdefghij'.split('');
 const L={ar:{rtl:1,q:'س',sl:'/',ab:LET,ss:'/',pt:n=>n>=3&&n<=10?'درجات':'درجة',grade:'الصف',subj:'المادة',tot:'الدرجة الكلية',time:'الزمن',yr:'للعام الدراسي',stu:'اسم الطالب',sec:'الشعبة',pick:n=>`أجب عن ${ad(n)} ${n>=3&&n<=10?'أسئلة':'سؤال'} فقط من الأسئلة الآتية`,role:'مدرس المادة',wish:'مع تمنياتنا لكم بالنجاح والموفقية'},en:{q:'Q',sl:'.',ab:LET2,ss:')',pt:n=>n===1?'mark':'marks',grade:'Class',subj:'Subject',tot:'Total marks',time:'Time',yr:'Academic year',stu:'Student name',sec:'Section',pick:n=>`Answer only ${ad(n)} of the following questions`,role:'Subject teacher',wish:'Good luck to you all'},fr:{q:'Q',sl:'.',ab:LET2,ss:')',pt:()=>'points',grade:'Classe',subj:'Matière',tot:'Note totale',time:'Durée',yr:'Année scolaire',stu:'Nom de l’élève',sec:'Section',pick:n=>`Répondez à ${ad(n)} questions seulement`,role:'Enseignant',wish:'Bonne chance à tous'},tr:{q:'S',sl:'.',ab:LET2,ss:')',pt:()=>'puan',grade:'Sınıf',subj:'Ders',tot:'Toplam puan',time:'Süre',yr:'Eğitim yılı',stu:'Öğrenci adı',sec:'Şube',pick:n=>`Aşağıdaki sorulardan yalnızca ${ad(n)} tanesini yanıtlayın`,role:'Öğretmen',wish:'Başarılar dileriz'},ckb:{rtl:1,q:'پ',sl:'/',ab:LET,ss:'/',pt:()=>'نمرە',grade:'پۆل',subj:'وانە',tot:'نمرەی گشتی',time:'ماوە',yr:'ساڵی خوێندن',stu:'ناوی خوێندکار',sec:'بەش',pick:n=>`تەنها وەڵامی ${ad(n)} پرسیار بدەرەوە`,role:'مامۆستای وانە',wish:'سەرکەوتوو بن'},kmr:{q:'P',sl:'.',ab:LET2,ss:')',pt:()=>'nîşan',grade:'Pol',subj:'Ders',tot:'Nîşana giştî',time:'Dem',yr:'Sala xwendinê',stu:'Navê xwendekar',sec:'Şax',pick:n=>`Tenê ${ad(n)} pirsan bersiv bide`,role:'Mamosteyê dersê',wish:'Serkeftin'}};
 const LL=()=>L[S.lang]||L.ar;
 const cd=t=>S.td==='ar'?String(t).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):S.td==='en'?String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)):String(t);
-function syncUI(){$('one').checked=S.one;$('fs').value=S.fs;$('bism').checked=S.bism!==false;$('lines').checked=S.lines!==false;$('paper').classList.toggle('nol',S.lines===false)}
+function syncUI(){if(window.renderCps)renderCps();$('one').checked=S.one;$('fs').value=S.fs;$('bism').checked=S.bism!==false;$('lines').checked=S.lines!==false;$('paper').classList.toggle('nol',S.lines===false)}
 function setView(v){document.body.dataset.v=v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===v));document.querySelectorAll('#edit textarea').forEach(grow)}
 function openDoc(id){const d=DB.l.find(x=>x.id===id);if(!d)return;DB.c=id;S=norm(d.d);d.d=S;persistOnly();syncUI();renderEdit();renderPaper();setView('edit')}
 function setLang(v){S.lang=v;S.dg=L[v].rtl?'ar':'en';S.bism=!!L[v].rtl;if(Object.values(L).some(o=>o.wish===S.h.wish))S.h.wish=L[v].wish}
@@ -302,6 +308,7 @@ x+=`<div class='qs'>`+(S.note?`<div class='note'>${fmt(S.note)}</div>`:'')+(S.pi
 vq.forEach((q,i)=>{const m=qm(q);x+=`<div class='q'><div class='qt'><b>${l.q}${ad(i+1)}${l.sl}</b><span class='t'>${fmt(q.text)}</span><span class='m'>${m?mk(m):''}</span></div>`+(q.img?`<img class='qi' src='${q.img}' style='width:${num(q.iw||50)}%'>`:'')+al(q.al);
 q.s.forEach((s,j)=>{const n=num(s.marks);x+=`<div class='s'><b>${l.ab[j]||ad(j+1)}${l.ss}</b><span class='t'>${fmt(s.text)}</span><span class='m'>${n?mk(n):''}</span></div>`+al(s.al)});x+='</div>'});
 x+=`</div><div class='ft'><div></div><div class='w'>${v('wish')?esc(h.wish):''}</div><div class='tc'>${v('teacher')&&h.teacher?esc(h.role||l.role)+'<br>'+esc(h.teacher):''}</div></div></div>`;
+const n=({'2h':2,'2v':2,'4':4})[S.copies]||1;if(n>1)x=Array(n).fill("<div class='cp'>"+x+"</div>").join('');['m2h','m2v','m4'].forEach(c=>p.classList.remove(c));if(n>1)p.classList.add('m'+S.copies);const pg=$('pgsz');if(pg)pg.textContent='@page{size:A4 '+(S.copies==='2h'?'landscape':'portrait')+';margin:0}';
 p.innerHTML=x;p.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',fit)});fit()}
 const dname=d=>d.d.h.title||d.d.h.subject||'ورقة بدون عنوان';
 function renderHome(){$('home').innerHTML=`<div id='acct'></div><button class='btn fill' data-hact='new' style='width:100%;padding:10px;font-size:17px'>+ إنشاء جديد</button><label>ابحث في مستنداتك</label><input id='hs' placeholder='اسم المستند أو المادة'><p class='hint' id='hc' style='margin-top:12px'></p><div id='hl'></div>`;renderList();renderAcct()}
@@ -349,8 +356,8 @@ async function mkPdf(){
  const c=$('paper').cloneNode(true);c.style.transform='none';c.style.position='relative';c.style.left='0';c.style.marginLeft='0';c.style.boxShadow='none';
  w.appendChild(c);document.body.appendChild(w);
  let cv;try{cv=await html2canvas(c,{scale:2.5,backgroundColor:'#fff',useCORS:true})}finally{w.remove()}
- const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pw=cv.width,ph=Math.round(pw*297/210);
- for(let y=0,i=0;y<cv.height-5;y+=ph,i++){const s=document.createElement('canvas');s.width=pw;s.height=Math.min(ph,cv.height-y);const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(cv,0,y,pw,s.height,0,0,pw,s.height);if(i)pdf.addPage();pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,210,s.height*210/pw)}
+ const land=S.copies==='2h',PW=land?297:210,PH=land?210:297,pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'l':'p'}),pw=cv.width,ph=Math.round(pw*PH/PW);
+ for(let y=0,i=0;y<cv.height-5;y+=ph,i++){const s=document.createElement('canvas');s.width=pw;s.height=Math.min(ph,cv.height-y);const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(cv,0,y,pw,s.height,0,0,pw,s.height);if(i)pdf.addPage();pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,PW,s.height*PW/pw)}
  return new File([pdf.output('blob')],fname()+'.pdf',{type:'application/pdf'})}
 function mkDoc(){
  const h=S.h,l=LL(),v=k=>!(S.hide&&S.hide[k]),rtl=!!l.rtl,vq=S.q.filter(q=>!q.hide),imgs=[];
@@ -398,13 +405,15 @@ function zipBytes(files){const te=new TextEncoder(),u16=v=>[v&255,v>>8&255],u32=
  const all=[...parts,...cen,end];let tot=0;all.forEach(p=>tot+=p.length);const out=new Uint8Array(tot);let o=0;all.forEach(p=>{out.set(p,o);o+=p.length});return out}
 async function mkDocx(){
  const h=S.h,l=LL(),rtl=!!l.rtl,v=k=>!(S.hide&&S.hide[k]),vq=S.q.filter(q=>!q.hide);
+ const cp=S.copies||1,multi=cp!==1,SZ=!multi?28:cp==='2v'?24:cp==='2h'?22:18,colW=cp==='2h'?7569:cp==='4'?4903:10106,W=multi?colW-350:10100,sc=x=>Math.round(x*W/10100);
+ const mw=Math.max(sc(1800),multi?1500:1800),tw=W-mw;
  const X=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const FN=rtl?'Traditional Arabic':'Times New Roman',W=10100,media=[];
+ const FN=rtl?'Traditional Arabic':'Times New Roman',media=[];
  const dimsOf=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth||4,i.naturalHeight||3]);i.onerror=()=>r([4,3]);i.src=u});
  const pic=async(u,wpt)=>{const [w,hh]=await dimsOf(u),id=media.length+1,cx=Math.round(wpt*12700),cy=Math.round(cx*hh/w);
   media.push({n:'image'+id+'.jpg',d:Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))});
   return `<w:r><w:drawing><wp:inline distT='0' distB='0' distL='0' distR='0'><wp:extent cx='${cx}' cy='${cy}'/><wp:docPr id='${id}' name='image${id}'/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect='1'/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/picture'><pic:pic><pic:nvPicPr><pic:cNvPr id='${id}' name='image${id}.jpg'/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed='rId${id}'/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='${cx}' cy='${cy}'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
- const rp=(o={})=>`<w:rPr><w:rFonts w:ascii='${FN}' w:hAnsi='${FN}' w:cs='${FN}'/>${o.b?'<w:b/><w:bCs/>':''}<w:sz w:val='${o.sz||28}'/><w:szCs w:val='${o.sz||28}'/>${o.va?`<w:vertAlign w:val='${o.va}'/>`:''}${rtl?'<w:rtl/>':''}</w:rPr>`;
+ const rp=(o={})=>`<w:rPr><w:rFonts w:ascii='${FN}' w:hAnsi='${FN}' w:cs='${FN}'/>${o.b?'<w:b/><w:bCs/>':''}<w:sz w:val='${o.sz||SZ}'/><w:szCs w:val='${o.sz||SZ}'/>${o.va?`<w:vertAlign w:val='${o.va}'/>`:''}${rtl?'<w:rtl/>':''}</w:rPr>`;
  const run=(t,o)=>`<w:r>${rp(o)}<w:t xml:space='preserve'>${X(t)}</w:t></w:r>`;
  const br=`<w:r><w:br/></w:r>`;
  const par=(inner,o={})=>`<w:p><w:pPr>${o.bd||''}${rtl?'<w:bidi/>':''}<w:spacing w:before='${o.bf||0}' w:after='${o.af||0}'/>${o.jc?`<w:jc w:val='${o.jc}'/>`:''}</w:pPr>${inner}</w:p>`;
@@ -420,12 +429,12 @@ async function mkDocx(){
  const dot=`<w:tcBorders><w:bottom w:val='dotted' w:sz='6' w:space='0' w:color='000000'/></w:tcBorders>`;
  const lines=(n,span)=>Array.from({length:Math.min(15,num(n))},()=>`<w:tr><w:trPr><w:trHeight w:val='420'/></w:trPr>${tc(W,'<w:p/>',{span,bd:dot})}</w:tr>`).join('');
  const lg=h.logo?await pic(h.logo,60):'';
- const qi=[];for(const q of vq)qi.push(q.img?await pic(q.img,440*num(q.iw||50)/100):'');
+ const qi=[];for(const q of vq)qi.push(q.img?await pic(q.img,440*W/10100*num(q.iw||50)/100):'');
  let b='';
  if(lg)b+=par(lg,{jc:'center'});
- if(S.bism!==false)b+=par(run('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',{sz:36}),{jc:'center'});
+ if(S.bism!==false)b+=par(run('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',{sz:multi?26:36}),{jc:'center'});
  const cell=(w,arr,jc)=>tc(w,arr.filter(Boolean).map(t=>par(run(t),{jc})).join(''));
- b+=tbl([3366,3368,3366],`<w:tr>${cell(3366,[v('ministry')&&h.ministry,v('school')&&h.school])}${cell(3368,[v('year')&&h.year&&l.yr+' '+h.year,v('course')&&h.course],'center')}${cell(3366,[v('grade')&&h.grade&&l.grade+': '+h.grade,v('subject')&&h.subject&&l.subj+': '+h.subject,v('total')&&l.tot+': '+ad(total()),v('time')&&h.time&&l.time+': '+h.time])}</w:tr>`,`<w:tblBorders><w:bottom w:val='single' w:sz='8' w:space='0' w:color='000000'/></w:tblBorders>`);
+ b+=tbl([sc(3366),sc(3368),sc(3366)],`<w:tr>${cell(sc(3366),[v('ministry')&&h.ministry,v('school')&&h.school])}${cell(sc(3368),[v('year')&&h.year&&l.yr+' '+h.year,v('course')&&h.course],'center')}${cell(sc(3366),[v('grade')&&h.grade&&l.grade+': '+h.grade,v('subject')&&h.subject&&l.subj+': '+h.subject,v('total')&&l.tot+': '+ad(total()),v('time')&&h.time&&l.time+': '+h.time])}</w:tr>`,`<w:tblBorders><w:bottom w:val='single' w:sz='8' w:space='0' w:color='000000'/></w:tblBorders>`);
  const box=`<w:pBdr><w:top w:val='single' w:sz='8' w:space='2' w:color='000000'/><w:left w:val='single' w:sz='8' w:space='8' w:color='000000'/><w:bottom w:val='single' w:sz='8' w:space='2' w:color='000000'/><w:right w:val='single' w:sz='8' w:space='8' w:color='000000'/></w:pBdr>`;
  if(v('title')&&h.title)b+=par(run(h.title,{b:1}),{jc:'center',bd:box,bf:120,af:60});
  if(S.stu)b+=par(run(l.stu+': '+'.'.repeat(45)+'    '+l.sec+': '+'.'.repeat(14)),{bf:120});
@@ -434,16 +443,22 @@ async function mkDocx(){
  b+=par('',{af:40});
  const sep=`<w:pBdr><w:bottom w:val='single' w:sz='6' w:space='1' w:color='000000'/></w:pBdr>`;
  vq.forEach((q,i)=>{const m=qm(q);
-  let rows=`<w:tr>${tc(8300,par(run(l.q+ad(i+1)+l.sl+' ',{b:1})+rich(q.text),{bf:60}))}${tc(1800,par(m?run(mk(m)):'',{jc:'right',bf:60}))}</w:tr>`;
+  let rows=`<w:tr>${tc(tw,par(run(l.q+ad(i+1)+l.sl+' ',{b:1})+rich(q.text),{bf:60}))}${tc(mw,par(m?run(mk(m)):'',{jc:'right',bf:60}))}</w:tr>`;
   if(qi[i])rows+=`<w:tr>${tc(W,par(qi[i],{jc:'center',bf:60}),{span:2})}</w:tr>`;
   rows+=lines(q.al,2);
-  q.s.forEach((s,j)=>{const n=num(s.marks);rows+=`<w:tr>${tc(8300,par(run('\u2003\u2003'+(l.ab[j]||ad(j+1))+l.ss+' ',{b:1})+rich(s.text),{bf:40}))}${tc(1800,par(n?run(mk(n)):'',{jc:'right',bf:40}))}</w:tr>`+lines(s.al,2)});
-  b+=tbl([8300,1800],rows);
+  q.s.forEach((s,j)=>{const n=num(s.marks);rows+=`<w:tr>${tc(tw,par(run('\u2003\u2003'+(l.ab[j]||ad(j+1))+l.ss+' ',{b:1})+rich(s.text),{bf:40}))}${tc(mw,par(n?run(mk(n)):'',{jc:'right',bf:40}))}</w:tr>`+lines(s.al,2)});
+  b+=tbl([tw,mw],rows);
   b+=i<vq.length-1?par('',{bd:S.lines!==false?sep:'',bf:60,af:60}):par('',{af:60})});
  b+=par('',{bf:300});
- b+=tbl([2500,5100,2500],`<w:tr>${tc(2500,'<w:p/>')}${tc(5100,par(v('wish')?run(h.wish||''):'',{jc:'center'}))}${tc(2500,par(v('teacher')&&h.teacher?run(h.role||l.role)+br+run(h.teacher):''))}</w:tr>`);
+ b+=tbl([sc(2500),sc(5100),sc(2500)],`<w:tr>${tc(sc(2500),'<w:p/>')}${tc(sc(5100),par(v('wish')?run(h.wish||''):'',{jc:'center'}))}${tc(sc(2500),par(v('teacher')&&h.teacher?run(h.role||l.role)+br+run(h.teacher):''))}</w:tr>`);
  const pb=['top','left','bottom','right'].map(s=>`<w:${s} w:val='double' w:sz='12' w:space='24' w:color='000000'/>`).join('');
- const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${b}<w:sectPr><w:pgSz w:w='11906' w:h='16838'/><w:pgMar w:top='900' w:right='900' w:bottom='900' w:left='900' w:header='0' w:footer='0' w:gutter='0'/><w:pgBorders w:offsetFrom='page'>${pb}</w:pgBorders>${rtl?'<w:bidi/>':''}</w:sectPr></w:body></w:document>`;
+ const dbl=['top','left','bottom','right'].map(s=>`<w:${s} w:val='double' w:sz='12' w:space='0' w:color='000000'/>`).join('');
+ const renum=(t,k)=>t.replace(/<wp:docPr id='(\d+)'/g,(m,i)=>`<wp:docPr id='${+i+k*100}'`);
+ const wrapC=(body,k)=>tbl([colW],`<w:tr>${tc(colW,renum(body,k)+'<w:p/>')}</w:tr>`,`<w:tblBorders>${dbl}</w:tblBorders>`);
+ const gap=par('',{af:120}),cb=`<w:p><w:r><w:br w:type='column'/></w:r></w:p>`;
+ if(multi)b=cp==='2v'?wrapC(b,0)+gap+wrapC(b,1):cp==='2h'?wrapC(b,0)+cb+wrapC(b,1):wrapC(b,0)+gap+wrapC(b,1)+cb+wrapC(b,2)+gap+wrapC(b,3);
+ const pgSz=cp==='2h'?`<w:pgSz w:w='16838' w:h='11906' w:orient='landscape'/>`:`<w:pgSz w:w='11906' w:h='16838'/>`,mar=cp==='2h'?700:900,cols=(cp==='2h'||cp==='4')?`<w:cols w:num='2' w:space='300'/>`:'';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${b}<w:sectPr>${pgSz}<w:pgMar w:top='${mar}' w:right='${mar}' w:bottom='${mar}' w:left='${mar}' w:header='0' w:footer='0' w:gutter='0'/>${multi?'':`<w:pgBorders w:offsetFrom='page'>${pb}</w:pgBorders>`}${cols}${rtl?'<w:bidi/>':''}</w:sectPr></w:body></w:document>`;
  const te=new TextEncoder(),F=(n,s)=>({n,d:te.encode(s)});
  const rels=media.map((m,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.n}"/>`).join('');
  const files=[F('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
@@ -469,6 +484,9 @@ HM.addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if
   else if(a==='reset'){await c.reset(E1);msg('\u0623\u064f\u0631\u0633\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643')}
   else if(a==='out')await c.out()}
  catch(x){msg(c.err(x))}});
+function renderCps(){const c=$('cps');if(!c)return;const cur=String(S.copies||1);c.innerHTML=[['1','١ (عادي)'],['2h','٢ جنباً إلى جنب'],['2v','٢ فوق بعض'],['4','٤ نسخ']].map(a=>`<button class='chip${a[0]===cur?' on':''}' data-c='${a[0]}'>${a[1]}</button>`).join('')}
+$('cps').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.copies=b.dataset.c==='1'?1:b.dataset.c;save();renderCps();renderPaper()};
+renderCps();
 $('pr').onclick=()=>{renderPaper();window.print()};
 if('serviceWorker' in navigator){let asked=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
