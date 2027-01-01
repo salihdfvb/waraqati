@@ -24,7 +24,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 main{max-width:1100px;margin:0 auto;padding:14px}
 body[data-v="edit"] #view{display:none}
 body[data-v="prev"] #edit{display:none}
-@media(min-width:1000px){main{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}body[data-v] #view,body[data-v] #edit{display:block}.tab{display:none}}
+
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .box h2{font-size:15px;margin:0 0 8px;color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mute);margin-top:6px}
@@ -112,6 +112,32 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 .wnav button{flex:1;font:inherit;font-size:13px;border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;cursor:pointer}
 .wnav button.on{background:var(--soft);color:var(--ink);font-weight:700}
 @media print{#wiz{display:none!important}}
+.bar{display:none!important}
+main{max-width:640px}
+body:not([data-v="home"]) main{padding-bottom:172px}
+.tools{top:env(safe-area-inset-top,0px)}
+#pgh{display:none;background:#152a4e;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 20px;border-radius:0 0 26px 26px;align-items:center;gap:12px}
+body:not([data-v="home"]) #pgh{display:flex}
+#pgh .bk{font:inherit;font-size:22px;width:50px;height:50px;border:0;border-radius:15px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;flex:none}
+#pgh .tt{flex:1;min-width:0}#pgh h2{margin:0;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgh small{color:#aab6d3;font-size:14px}
+#pact{display:none;position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;gap:10px}
+body:not([data-v="home"]) #pact{display:flex}
+#pact .btn{flex:1;font-size:16px;padding:13px 10px;border-radius:16px}
+#pact .nb,.wbar .nb{background:#152a4e;border-color:#152a4e;color:#fff}
+#pnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:31}
+body:not([data-v="home"]) #pnav{display:flex}
+.wnav button{position:relative}
+.wnav .ck{position:absolute;top:0;left:24%;background:#1f9d55;color:#fff;border-radius:50%;width:17px;height:17px;font-size:10px;display:grid;place-items:center;font-style:normal}
+body:not([data-v="home"]) #upd{bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+#qsheet{display:none;position:fixed;inset:0;z-index:80;background:rgba(10,20,40,.5);align-items:flex-end}
+#qsheet.on{display:flex}
+#qsheet .sh{background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto}
+#qsheet h3{margin:0 0 2px;font-size:20px}
+.qi2{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:8px;color:var(--ink);cursor:pointer}
+.qi2 i{width:42px;height:42px;flex:none;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-style:normal;color:var(--acc);font-weight:700}
+.qi2 small{display:block;color:var(--mute)}
+@media print{#pgh,#pnav,#pact,#qsheet{display:none!important}main{padding-bottom:0!important}}
+
 
 :root{--bg:#f3f5fb;--card:#fff;--ink:#16223b;--mute:#6b7a99;--line:#dfe5f1;--acc:#2456c9;--acc-ink:#fff;--soft:#e6edfb;--danger:#c0392b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--ink:#e8edf7;--mute:#97a6c4;--line:#2a3856;--acc:#6c97f5;--acc-ink:#0b1630;--soft:#1c2a4a;--danger:#ff8a80}}
@@ -143,7 +169,7 @@ body::before{background:#152a4e}
 body[data-v="home"] #edit,body[data-v="home"] #view{display:none!important}
 body:not([data-v="home"]) #home{display:none}
 body[data-v="home"] main{display:block}
-@media(min-width:1000px){.tab.hm{display:inline-block}}
+
 .doc{cursor:pointer}.doc b{font-size:17px}
 html,body{max-width:100%;overflow-x:hidden}
 main,#view,#edit,#home{min-width:0}
@@ -160,7 +186,7 @@ main,#view,#edit,#home,.box{min-width:0}
 .tools{top:calc(env(safe-area-inset-top,0px) + 92px)}
 body[data-v="info"] #view{display:none}
 body[data-v="edit"] .pg-info,body[data-v="info"] .pg-q{display:none}
-@media(min-width:1000px){body[data-v] .pg-info,body[data-v] .pg-q{display:block!important}}
+
 .chip.on{background:var(--acc);color:var(--acc-ink)}
 .eyeW{display:flex;gap:6px;align-items:center}.eyeW .mv{flex:none}
 .al-in{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:6px}
@@ -183,8 +209,8 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 </style>
 <style id="pgsz"></style></head>
 <body data-v="home"><section id="wiz"></section>
-<div class="bar"><h1>📝 ورقتي</h1><button class="tab hm on" data-t="home">المستندات</button><button class="tab" data-t="info">المعلومات</button><button class="tab" data-t="edit">الأسئلة</button><button class="tab" data-t="prev">المعاينة</button></div>
-<main>
+
+<header id="pgh"></header><main>
 <section id="home"></section><section id="edit"></section>
 <section id="view">
 <div class="box noprint">
@@ -196,11 +222,11 @@ main{display:block;padding:0;max-width:none}#view{display:block!important}
 </div>
 <div id="wrap"><div id="paper"></div></div>
 </section>
-</main>
+</main><div id="pact"></div><nav id="pnav" class="wnav"></nav><div id="qsheet"></div>
 <script>
 const LET=['أ','ب','جـ','د','هـ','و','ز','ح','ط','ي'];
 const KEY='waraqati-v1';
-const blank=()=>({h:{school:'',title:'',year:'',wish:'مع تمنياتنا لكم بالنجاح والموفقية',subject:'',grade:'',time:'',teacher:''},q:[{text:'',marks:'',s:[]}],one:true,fs:15});
+const blank=()=>({h:{school:'',title:'',year:'',wish:'مع تمنياتنا لكم بالنجاح والموفقية',subject:'',grade:'',time:'',teacher:''},q:[],one:true,fs:15});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.h||!Array.isArray(S.q))S=blank();
@@ -350,8 +376,8 @@ const L={ar:{rtl:1,q:'س',sl:'/',ab:LET,ss:'/',pt:n=>n>=3&&n<=10?'درجات':'�
 const LL=()=>L[S.lang]||L.ar;
 const cd=t=>S.td==='ar'?String(t).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):S.td==='en'?String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)):String(t);
 function syncUI(){if(window.renderCps)renderCps();$('one').checked=S.one;$('fs').value=S.fs;$('bism').checked=S.bism!==false;$('lines').checked=S.lines!==false;$('paper').classList.toggle('nol',S.lines===false)}
-function setView(v){document.body.dataset.v=v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===v));document.querySelectorAll('#edit textarea').forEach(grow)}
-function openDoc(id){const d=DB.l.find(x=>x.id===id);if(!d)return;DB.c=id;S=norm(d.d);d.d=S;persistOnly();syncUI();renderEdit();renderPaper();setView('edit')}
+function setView(v){document.body.dataset.v=v;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===v));document.querySelectorAll('#edit textarea').forEach(grow);renderPg()}
+function openDoc(id,v){const d=DB.l.find(x=>x.id===id);if(!d)return;DB.c=id;S=norm(d.d);d.d=S;persistOnly();syncUI();renderEdit();renderPaper();setView(v||'edit')}
 function setLang(v){S.lang=v;S.dg=L[v].rtl?'ar':'en';S.bism=!!L[v].rtl;if(Object.values(L).some(o=>o.wish===S.h.wish))S.h.wish=L[v].wish}
 function renderEdit(){
 const hd=S.hide||(S.hide={}),l=LL();
@@ -369,8 +395,8 @@ S.q.forEach((q,i)=>{
 h+=`<div class='box'${q.hide?` style='opacity:.5'`:''}><div class='qh'><b>س${i+1}</b><button class='btn mv' data-act='upq' data-q='${i}'>↑</button><button class='btn mv' data-act='dnq' data-q='${i}'>↓</button><button class='btn mv' data-x='hq' data-q='${i}'>${q.hide?'🙈':'👁'}</button><input data-q='${i}' data-f='marks' inputmode='decimal' placeholder='الدرجة' value='${esc(q.marks)}'><button class='btn del' data-act='delq' data-q='${i}'>حذف</button></div><textarea data-q='${i}' data-f='text' placeholder='نص السؤال'>${esc(q.text)}</textarea><div class='pic' style='margin-top:6px'>${q.img?`<img src='${q.img}'> <input type='range' min='15' max='100' data-q='${i}' data-f='iw' value='${q.iw||50}' style='width:90px'> <button class='btn del' data-act='delimg' data-q='${i}'>إزالة</button>`:`<button class='chip' data-act='pick' data-kind='q' data-q='${i}'>+ صورة أو رسم</button>`}</div>${alin(`data-q='${i}'`,q.al)}`;
 q.s.forEach((s,j)=>{h+=`<div class='sub'><span class='l'>${LET[j]||j+1}</span><textarea data-q='${i}' data-s='${j}' data-f='text' placeholder='الفرع'>${esc(s.text)}</textarea><input data-q='${i}' data-s='${j}' data-f='marks' inputmode='decimal' placeholder='درجة' value='${esc(s.marks)}'><button class='btn mv' data-act='ups' data-q='${i}' data-s='${j}'>↑</button><button class='btn mv' data-act='dns' data-q='${i}' data-s='${j}'>↓</button><button class='btn del' data-act='dels' data-q='${i}' data-s='${j}'>×</button>${alin(`data-q='${i}' data-s='${j}'`,s.al)}</div>`});
 h+=`<div style='margin-top:8px'><button class='chip' data-act='adds' data-q='${i}'>+ فرع</button></div></div>`});
-h+=`<div class='sec'>أضف نموذج سؤال</div><div class='chips'>${tplFor().map(k=>`<button class='chip' data-x='tpl' data-k='${k}'>${TPN[k]}</button>`).join('')}</div>`;
-h+=`<div class='row'><button class='btn fill' data-act='addq'>+ سؤال جديد</button><button class='btn del' data-act='reset' id='rs' style='margin-right:auto'>مسح الكل</button></div><p class='hint' style='margin-top:10px'>مجموع الدرجات: <b id='tt'>${total()}</b></p>`;
+if(!S.q.length)h+=`<div class='box' style='text-align:center;padding:26px 16px'><div style='font-size:42px'>📝</div><h3 style='margin:6px 0'>ابدأ بإضافة أول سؤال في الورقة</h3><p class='hint'>اضغط «أضف سؤالاً» بالأسفل، أو اختر نوع السؤال من القائمة.</p><button class='btn fill' data-n='addq'>＋ سؤال جديد</button></div>`;
+h+=`<p class='hint' style='margin-top:10px'>مجموع الدرجات: <b id='tt'>${total()}</b></p>`;
 $('edit').innerHTML=h+'</div>';$('edit').querySelectorAll('textarea').forEach(grow)}
 E.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const d=b.dataset,x=d.x;
 if(x==='eye'){S.hide=S.hide||{};S.hide[d.k]=!S.hide[d.k]}
@@ -585,35 +611,54 @@ HM.addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if
 function renderCps(){const c=$('cps');if(!c)return;const cur=String(S.copies||1);c.innerHTML=[['1','١ (عادي)'],['2h','٢ جنباً إلى جنب'],['2v','٢ فوق بعض'],['4','٤ نسخ']].map(a=>`<button class='chip${a[0]===cur?' on':''}' data-c='${a[0]}'>${a[1]}</button>`).join('')}
 $('cps').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.copies=b.dataset.c==='1'?1:b.dataset.c;save();renderCps();renderPaper()};
 renderCps();
-let W={step:1,subj:'gen',type:'',info:{},tpls:[]};
-function openWiz(title){const k={'امتحان شهري':'m','امتحان نصف السنة':'h','امتحان نهائي':'f','ملزمة':'b'}[title]||'';W={step:1,subj:'gen',type:k,info:{},tpls:[]};$('wiz').classList.add('on');renderWiz()}
+const STEP_N=['المادة','البدء','المعلومات','المحرر'];
+const navHTML=(cur,attr)=>STEP_N.map((n,i)=>`<button class='${i+1===cur?'on':''}' ${attr} data-v='${i+1}'>${i+1<cur?"<i class='ck'>✓</i>":''}<span>${['📖','➕','ℹ️','✏️'][i]}</span>${n}</button>`).join('');
+const curStep=()=>{const v=document.body.dataset.v;return v==='info'?3:(v==='edit'||v==='prev')?4:0};
+function renderPg(){const v=document.body.dataset.v;if(v==='home'||!$('pgh'))return;
+ const T={info:['معلومات الورقة','بيانات الترويسة الوزارية للورقة'],edit:[S.h.title||'محرر الأسئلة','● محفوظ'],prev:['معاينة الورقة','كما ستُطبع تماماً']}[v]||['',''];
+ $('pgh').innerHTML=`<button class='bk' data-n='back'>→</button><div class='tt'><h2>${esc(T[0])}</h2><small>${T[1]}</small></div><button class='bk' data-n='home'>🏠</button>`;
+ $('pact').innerHTML=v==='info'?`<button class='btn nb' data-n='toedit'>الانتقال إلى محرر الأسئلة ←</button>`:v==='edit'?`<button class='btn' data-n='prev'>👁 معاينة الورقة</button><button class='btn nb' data-n='addq'>＋ أضف سؤالاً</button>`:`<button class='btn nb' data-n='toedit'>→ العودة إلى المحرر</button>`;
+ $('pnav').innerHTML=navHTML(curStep(),"data-n='step'")}
+function go(v){setView(v);if(v==='prev')renderPaper();window.scrollTo(0,0)}
+function onNav(e){const b=e.target.closest('[data-n]');if(!b)return;const a=b.dataset.n,v=+b.dataset.v,cur=document.body.dataset.v;
+ if(a==='home'){setView('home');renderHome()}
+ else if(a==='back'){if(cur==='info')openWizDoc(2);else if(cur==='edit')go('info');else go('edit')}
+ else if(a==='toedit')go('edit');
+ else if(a==='prev')go('prev');
+ else if(a==='addq')openQS();
+ else if(a==='step'){if(v<=2)openWizDoc(v);else go(v===3?'info':'edit')}}
+['pgh','pact','pnav'].forEach(id=>$(id).addEventListener('click',onNav));
+$('edit').addEventListener('click',e=>{if(e.target.closest("[data-n='addq']"))openQS()});
+let W={step:1,subj:'gen',type:''};
+function openWiz(title){const k={'امتحان شهري':'m','امتحان نصف السنة':'h','امتحان نهائي':'f','ملزمة':'b'}[title]||'';W={step:1,subj:'gen',type:k};$('wiz').classList.add('on');renderWiz()}
+function openWizDoc(step){W={step,subj:S.subj||'gen',type:'',doc:1};$('wiz').classList.add('on');renderWiz()}
 function closeWiz(){$('wiz').classList.remove('on')}
+function applySubj(d,sb){d.subj=sb.id;if(sb.id!=='gen')d.h.subject=sb.n;if((d.lang||'ar')!==sb.lang){d.lang=sb.lang;d.dg=L[sb.lang].rtl?'ar':'en';d.bism=!!L[sb.lang].rtl;d.h.wish=L[sb.lang].wish}}
 function renderWiz(){const st=W.step,sb=SUBJ.find(x=>x.id===W.subj)||SUBJ[0];
- const HD=[['تحديد المادة الدراسية','اختر المادة الدراسية'],['نقطة البداية','اختر نوع الورقة'],['معلومات الورقة','بيانات الترويسة (اختيارية)'],['نماذج الأسئلة','اختر نماذج تبدأ بها (اختياري)']][st-1];
+ const HD=st===1?['تحديد المادة الدراسية','اختر المادة الدراسية']:['كيف ترغب في البدء؟','اختر نوع الورقة'];
  let body='';
- if(st===1)body=`<h3>اختيار المادة</h3><p class='hint'>تكييف أدوات الكتابة ونماذج الأسئلة تلقائياً مع المادة المحددة.</p><div class='sg'>${SUBJ.map(s=>`<button class='sc${s.id===W.subj?' on':''}' data-w='subj' data-v='${s.id}'><div class='ic'>${s.ic}</div><b>${s.n}</b></button>`).join('')}</div><p style='text-align:center;margin-top:14px'><button class='chip' data-w='quick'>تخطي وإنشاء ورقة فارغة</button></p>`;
- else if(st===2)body=`<h3>نوع الورقة</h3><div class='sl'>${[['','ورقة فارغة','ابدأ من الصفر'],['m','امتحان شهري',''],['h','امتحان نصف السنة',''],['f','امتحان نهائي',''],['b','ملزمة','']].map(a=>`<button class='sc r1${a[0]===W.type?' on':''}' data-w='type' data-v='${a[0]}'><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div>`;
- else if(st===3)body=`<h3>المعلومات</h3><p class='hint'>يمكنك تركها فارغة وتعديلها لاحقاً.</p>${[['school','اسم المدرسة'],['grade','المرحلة والصف'],['year','العام الدراسي'],['teacher','اسم المعلّم']].map(f=>`<label>${f[1]}</label><input data-wf='${f[0]}' value='${esc(W.info[f[0]])}'>`).join('')}`;
- else body=`<h3>نماذج الأسئلة</h3><p class='hint'>نماذج مقترحة لمادة ${esc(sb.n)}. اضغط لتحديد ما تريد البدء به.</p><div class='chips'>${sb.tp.map(k=>`<button class='chip${W.tpls.includes(k)?' on':''}' data-w='tpl' data-v='${k}'>${TPN[k]}</button>`).join('')}</div>`;
- const sum=st===1?['المادة المختارة',sb.n]:st===2?['نوع الورقة',W.type?TN.ar[W.type]:'ورقة فارغة']:st===3?['الخطوة','المعلومات']:['نماذج مختارة',W.tpls.length?String(W.tpls.length):'بدون'];
- $('wiz').innerHTML=`<div class='wh'><button class='back' data-w='back'>→</button><div><h2>${HD[0]}</h2><small>${HD[1]}</small></div></div><div class='wb'>${body}</div><div class='wbar'><div><small>${sum[0]}</small><br><b>${esc(sum[1])}</b></div><button class='btn nb' data-w='next'>${st<4?'التالي ←':'ابدأ الكتابة ✓'}</button></div><div class='wnav'>${['المادة','البدء','المعلومات','المحرر'].map((n,i)=>`<button class='${i+1===st?'on':''}' data-w='go' data-v='${i+1}'><span>${['📖','➕','ℹ️','✏️'][i]}</span>${n}</button>`).join('')}</div>`}
-function wizFinish(quick){const sb=SUBJ.find(x=>x.id===W.subj)||SUBJ[0],n={id:uid(),t:Date.now(),d:norm(blank())},d=n.d;
- if(!quick){d.subj=sb.id;if(sb.id!=='gen')d.h.subject=sb.n;
-  if(sb.lang!=='ar'){d.lang=sb.lang;d.dg=L[sb.lang].rtl?'ar':'en';d.bism=!!L[sb.lang].rtl;d.h.wish=L[sb.lang].wish}
-  d.h.title=W.type?(TN[sb.lang]||TN.ar)[W.type]:'';
-  Object.keys(W.info).forEach(k=>{if(W.info[k])d.h[k]=W.info[k]});
-  if(W.tpls.length)d.q=W.tpls.map(k=>mkTpl(k,sb.lang))}
- DB.l.push(n);closeWiz();openDoc(n.id)}
+ if(st===1)body=`<h3>اختيار المادة</h3><p class='hint'>تكييف أدوات الكتابة ونماذج الأسئلة تلقائياً مع المادة المحددة.</p><div class='sg'>${SUBJ.map(s=>`<button class='sc${s.id===W.subj?' on':''}' data-w='subj' data-v='${s.id}'><div class='ic'>${s.ic}</div><b>${s.n}</b></button>`).join('')}</div>${W.doc?'':`<p style='text-align:center;margin-top:14px'><button class='chip' data-w='quick'>تخطي وإنشاء ورقة فارغة</button></p>`}`;
+ else body=`<h3>نوع الورقة</h3><div class='sl'>${[['','ورقة فارغة','ابدأ من الصفر'],['m','امتحان شهري',''],['h','امتحان نصف السنة',''],['f','امتحان نهائي',''],['b','ملزمة','']].map(a=>`<button class='sc r1${a[0]===W.type?' on':''}' data-w='type' data-v='${a[0]}'><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div>`;
+ const sum=st===1?['المادة المختارة',sb.n]:['نوع الورقة',W.type?TN.ar[W.type]:'ورقة فارغة'];
+ $('wiz').innerHTML=`<div class='wh'><button class='back' data-w='back'>→</button><div><h2>${HD[0]}</h2><small>${HD[1]}</small></div></div><div class='wb'>${body}</div><div class='wbar'><div><small>${sum[0]}</small><br><b>${esc(sum[1])}</b></div><button class='btn nb' data-w='next'>التالي ←</button></div><div class='wnav'>${navHTML(st,"data-w='go'")}</div>`}
+function wizFinish(quick,view){const sb=SUBJ.find(x=>x.id===W.subj)||SUBJ[0],n={id:uid(),t:Date.now(),d:norm(blank())},d=n.d;
+ if(!quick){applySubj(d,sb);d.h.title=W.type?(TN[sb.lang]||TN.ar)[W.type]:''}
+ DB.l.push(n);closeWiz();openDoc(n.id,quick?'edit':(view||'info'))}
 $('wiz').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w,v=b.dataset.v;
- if(a==='subj'){W.subj=v;W.tpls=[]}
- else if(a==='type')W.type=v;
- else if(a==='tpl'){const i=W.tpls.indexOf(v);i<0?W.tpls.push(v):W.tpls.splice(i,1)}
- else if(a==='go')W.step=+v;
- else if(a==='next'){if(W.step<4)W.step++;else{wizFinish();return}}
+ if(a==='subj'){W.subj=v;if(W.doc){applySubj(S,SUBJ.find(x=>x.id===v));save();renderEdit();renderPaper()}}
+ else if(a==='type'){W.type=v;if(W.doc){const lg=S.lang||'ar';S.h.title=v?(TN[lg]||TN.ar)[v]:'';save();renderEdit();renderPaper()}}
+ else if(a==='go'){const n=+v;if(n<=2)W.step=n;else if(W.doc){closeWiz();go(n===3?'info':'edit');return}else{wizFinish(false,n===3?'info':'edit');return}}
+ else if(a==='next'){if(W.step<2)W.step++;else if(W.doc){closeWiz();go('info');return}else{wizFinish(false,'info');return}}
  else if(a==='back'){if(W.step>1)W.step--;else{closeWiz();return}}
  else if(a==='quick'){wizFinish(true);return}
  renderWiz()});
-$('wiz').addEventListener('input',e=>{const k=e.target.dataset.wf;if(k)W.info[k]=e.target.value});
+const QD={mcq:'خمس فقرات بأربعة خيارات',tf:'عبارات صح أو خطأ',fill:'أكمل الفراغات',def:'عرّف ما يأتي',why:'علّل ما يأتي',calc:'مسائل وقوانين',prove:'أثبت أن',parse:'أعرب ما تحته خط',ayah:'أكمل الآية الكريمة',hadith:'اكتب حديثاً شريفاً'};
+function openQS(){const items=[['simple','سؤال بسيط','نص ودرجة بدون فروع','؟'],['subs','سؤال مع فروع','أ، ب، جـ …','☰'],...tplFor().map(k=>[k,TPN[k],QD[k]||'','✦'])];
+ $('qsheet').innerHTML=`<div class='sh'><h3>إضافة سؤال جديد</h3><small style='color:var(--mute)'>اختر نوع السؤال، ويمكنك تخصيصه لاحقاً.</small>${items.map(a=>`<button class='qi2' data-q2='${a[0]}'><i>${a[3]}</i><div><b>${a[1]}</b><small>${a[2]}</small></div></button>`).join('')}</div>`;$('qsheet').classList.add('on')}
+$('qsheet').addEventListener('click',e=>{const b=e.target.closest('[data-q2]');if(!b){if(e.target.id==='qsheet')$('qsheet').classList.remove('on');return}
+ const k=b.dataset.q2;S.q.push(k==='simple'?{text:'',marks:'',s:[]}:k==='subs'?{text:'',marks:'',s:[{text:'',marks:''},{text:'',marks:''}]}:mkTpl(k,S.lang||'ar'));
+ save();renderEdit();renderPaper();$('qsheet').classList.remove('on');
+ const t=document.querySelector("#edit textarea[data-q='"+(S.q.length-1)+"'][data-f='text']");if(t){t.scrollIntoView({block:'center'});t.focus()}});
 $('pr').onclick=()=>{renderPaper();window.print()};
 if('serviceWorker' in navigator){let asked=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
